@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Promise for Bhumi 💛</title>
+  <style>
+    :root{
+      --bg1:#0b1020;
+      --bg2:#120a1f;
+      --card: rgba(255,255,255,0.08);
+      --card2: rgba(255,255,255,0.06);
+      --stroke: rgba(255,255,255,0.12);
+      --text: rgba(255,255,255,0.92);
+      --muted: rgba(255,255,255,0.70);
+      --gold:#ffd56a;
+      --pink:#ff7bbf;
+      --blue:#6ad6ff;
+      --green:#7bffb8;
+      --shadow: 0 18px 60px rgba(0,0,0,0.45);
+      --radius: 22px;
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family:var(--font);
+      color:var(--text);
+      overflow-x:hidden;
+      background:
+        radial-gradient(1200px 700px at 15% 10%, rgba(106,214,255,0.20), transparent 55%),
+        radial-gradient(900px 600px at 85% 15%, rgba(255,123,191,0.18), transparent 60%),
+        radial-gradient(900px 700px at 50% 90%, rgba(255,213,106,0.14), transparent 60%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+    }
+
+    /* floating particles */
+    .particle{
+      position:fixed;
+      inset:auto;
+      width:10px; height:10px;
+      border-radius:999px;
+      opacity:0.22;
+      filter: blur(0.2px);
+      pointer-events:none;
+      animation: floaty linear infinite;
+      z-index:0;
+    }
+    @keyframes floaty{
+      from{ transform: translateY(110vh) translateX(0) scale(0.8); }
+      to{ transform: translateY(-20vh) translateX(var(--drift)) scale(1.25); }
+    }
+
+    .wrap{
+      min-height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:28px 16px;
+      position:relative;
+      z-index:1;
+    }
+
+    .app{
+      width:min(920px, 100%);
+      border:1px solid var(--stroke);
+      background:linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      box-shadow:var(--shadow);
+      border-radius:var(--radius);
+      overflow:hidden;
+      position:relative;
+    }
+
+    .topbar{
+      padding:18px 18px 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      border-bottom:1px solid rgba(255,255,255,0.08);
+      background:rgba(0,0,0,0.08);
+      backdrop-filter: blur(10px);
+    }
+
+    .dots{
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+    .dot{ width:10px; height:10px; border-radius:999px; opacity:0.8; }
+    .dot.r{ background:#ff5f57; }
+    .dot.y{ background:#febc2e; }
+    .dot.g{ background:#28c840; }
+
+    .title{
+      font-weight:700;
+      letter-spacing:0.2px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .title span{
+      opacity:0.85;
+      font-weight:600;
+      font-size:13px;
+      letter-spacing:0.3px;
+    }
+
+    .chip{
+      font-size:12px;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,0.14);
+      background:rgba(255,255,255,0.05);
+      color:rgba(255,255,255,0.82);
+      user-select:none;
+    }
+
+    .content{
+      padding:26px 18px 22px;
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:18px;
+    }
+
+    
+
+    .card{
+      border:1px solid rgba(255,255,255,0.12);
+      background:linear-gradient(180deg, var(--card), var(--card2));
+      border-radius:var(--radius);
+      padding:18px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .hero h1{
+      margin:0 0 8px;
+      font-size: clamp(24px, 3.6vw, 42px);
+      line-height:1.08;
+      letter-spacing:-0.4px;
+    }
+    .hero p{
+      margin:0 0 14px;
+      color:var(--muted);
+      font-size:15px;
+      line-height:1.6;
+      max-width:60ch;
+    }
+
+    .glow{
+      position:absolute;
+      inset:-60px -60px auto auto;
+      width:220px;
+      height:220px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,213,106,0.45), transparent 60%);
+      filter: blur(10px);
+      transform: rotate(12deg);
+      pointer-events:none;
+    }
+
+    .btnrow{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:12px;
+    }
+
+    button{
+      appearance:none;
+      border:none;
+      cursor:pointer;
+      font-family:inherit;
+      border-radius:14px;
+      padding:12px 14px;
+      font-weight:700;
+      letter-spacing:0.2px;
+      transition: transform .12s ease, filter .12s ease, background .2s ease;
+      user-select:none;
+    }
+    button:active{ transform: scale(0.98); }
+
+    .primary{
+      background: linear-gradient(135deg, rgba(255,213,106,0.95), rgba(255,123,191,0.85));
+      color:#1b1020;
+      box-shadow: 0 14px 40px rgba(255, 183, 120, 0.18);
+    }
+    .ghost{
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.9);
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    .ghost:hover{ background: rgba(255,255,255,0.08); }
+    .primary:hover{ filter: brightness(1.05); }
+
+    .promiseBox{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    .bigPromise{
+      border-radius: 18px;
+      padding:16px;
+      border:1px dashed rgba(255,255,255,0.18);
+      background: rgba(0,0,0,0.10);
+    }
+
+    .bigPromise .line{
+      font-size:16px;
+      line-height:1.55;
+      color: rgba(255,255,255,0.88);
+      margin:0;
+    }
+
+    .list{
+      display:grid;
+      gap:10px;
+      margin-top:8px;
+    }
+
+    .item{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      padding:12px 12px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,0.10);
+      background: rgba(255,255,255,0.04);
+    }
+    .badge{
+      width:36px; height:36px;
+      border-radius:14px;
+      display:grid;
+      place-items:center;
+      flex:0 0 auto;
+      background: rgba(255,255,255,0.06);
+      border:1px solid rgba(255,255,255,0.10);
+      font-size:18px;
+    }
+    .item b{
+      display:block;
+      margin-bottom:2px;
+      letter-spacing:0.1px;
+    }
+    .item small{
+      color:var(--muted);
+      line-height:1.5;
+      font-size:13px;
+    }
+
+    .side h2{
+      margin:0 0 10px;
+      font-size:18px;
+      letter-spacing:-0.2px;
+    }
+    .side p{
+      margin:0 0 14px;
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.6;
+    }
+
+    .input{
+      width:100%;
+      padding:12px 14px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,0.14);
+      background: rgba(0,0,0,0.16);
+      color: rgba(255,255,255,0.92);
+      outline:none;
+      font-size:14px;
+    }
+    .input::placeholder{ color: rgba(255,255,255,0.45); }
+
+    .note{
+      font-size:12px;
+      color: rgba(255,255,255,0.62);
+      margin-top:8px;
+      line-height:1.45;
+    }
+
+    .footer{
+      padding:14px 18px 18px;
+      border-top:1px solid rgba(255,255,255,0.08);
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      color: rgba(255,255,255,0.55);
+      font-size:12px;
+    }
+
+    /* modal */
+    .modal{
+      position:fixed;
+      inset:0;
+      display:none;
+      place-items:center;
+      padding:18px;
+      background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(8px);
+      z-index:50;
+    }
+    .modal.open{ display:grid; }
+
+    .modalCard{
+      width:min(560px, 100%);
+      border-radius: 26px;
+      border:1px solid rgba(255,255,255,0.16);
+      background: linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.05));
+      box-shadow: 0 30px 120px rgba(0,0,0,0.55);
+      overflow:hidden;
+      position:relative;
+    }
+    .modalCard header{
+      padding:16px 16px 12px;
+      border-bottom:1px solid rgba(255,255,255,0.10);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+    }
+    .modalCard header b{
+      font-size:15px;
+      letter-spacing:0.2px;
+    }
+    .x{
+      width:40px;
+      height:40px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,0.12);
+      background: rgba(0,0,0,0.18);
+      color: rgba(255,255,255,0.92);
+      font-size:18px;
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+    }
+
+    .modalBody{
+      padding:16px;
+      display:grid;
+      gap:12px;
+    }
+
+    .seal{
+      border-radius: 22px;
+      padding:14px;
+      border:1px solid rgba(255,255,255,0.12);
+      background: rgba(0,0,0,0.12);
+    }
+    .seal p{
+      margin:0;
+      line-height:1.65;
+      color: rgba(255,255,255,0.86);
+      font-size:14px;
+    }
+    .sign{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+      padding-top:6px;
+      color: rgba(255,255,255,0.78);
+      font-size:13px;
+    }
+    .sig{
+      font-weight:800;
+      letter-spacing:0.4px;
+      color: rgba(255,255,255,0.92);
+    }
+
+    /* confetti hearts */
+    .heart{
+      position:fixed;
+      top:-20px;
+      font-size:18px;
+      opacity:0.9;
+      pointer-events:none;
+      z-index:60;
+      animation: fall 1.8s ease-in forwards;
+      filter: drop-shadow(0 8px 18px rgba(0,0,0,0.35));
+    }
+    @keyframes fall{
+      0%{ transform: translateY(-10px) rotate(0deg) scale(0.9); opacity:0; }
+      12%{ opacity:1; }
+      100%{ transform: translateY(110vh) rotate(260deg) scale(1.1); opacity:0; }
+    }
+
+    /* small sparkle */
+    .sparkle{
+      position:absolute;
+      inset:auto auto 16px 16px;
+      width:140px;
+      height:140px;
+      background: radial-gradient(circle at 40% 35%, rgba(106,214,255,0.22), transparent 60%);
+      filter: blur(10px);
+      pointer-events:none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- particles -->
+  <div class="particle" style="left:10%; --drift: -40px; animation-duration: 10s; background: rgba(255,213,106,0.8);"></div>
+  <div class="particle" style="left:22%; --drift: 60px; animation-duration: 12s; width:8px; height:8px; background: rgba(106,214,255,0.8);"></div>
+  <div class="particle" style="left:36%; --drift: -80px; animation-duration: 14s; width:12px; height:12px; background: rgba(255,123,191,0.75);"></div>
+  <div class="particle" style="left:55%; --drift: 90px; animation-duration: 11s; width:7px; height:7px; background: rgba(123,255,184,0.75);"></div>
+  <div class="particle" style="left:70%; --drift: -60px; animation-duration: 15s; width:10px; height:10px; background: rgba(255,255,255,0.55);"></div>
+  <div class="particle" style="left:84%; --drift: 40px; animation-duration: 13s; width:9px; height:9px; background: rgba(255,213,106,0.65);"></div>
+
+  <div class="wrap">
+    <main class="app" aria-label="Promise website">
+
+      <div class="topbar">
+        <div class="dots" aria-hidden="true">
+          <div class="dot r"></div>
+          <div class="dot y"></div>
+          <div class="dot g"></div>
+        </div>
+
+        <div class="title">
+          <div>Promise Page 💛</div>
+          <span>for Bhumi</span>
+        </div>
+
+        <div class="chip" id="todayChip">Loading…</div>
+      </div>
+
+      <section class="content">
+        <!-- Left -->
+        <div class="card hero">
+          <div class="glow"></div>
+          <div class="sparkle"></div>
+
+          <h1>Happy Promise Day, Bhumi 💛✨</h1>
+          <p>
+            Not a “big speech” promise — a real one.
+            Something I’ll choose every day, in small ways and in big ways,
+            even when life is messy.
+          </p>
+
+          <div class="bigPromise" style="margin-top:14px;">
+            <p class="line" style="font-weight:800; letter-spacing:0.2px;">🌙 A little extra, just for you:</p>
+            <p class="line" style="color: rgba(255,255,255,0.78);">
+              If you ever feel low, read this and remember — you’re loved, you’re safe, and you’re my favorite person.
+            </p>
+          </div>
+
+          <div class="promiseBox">
+            <div class="bigPromise" id="promiseText">
+              <p class="line">
+                I promise to love you gently, respect you deeply,
+                and never take you for granted.
+              </p>
+            </div>
+
+            <div class="btnrow">
+              <button class="primary" id="openLetter">Open the Promise Letter 💌</button>
+              <button class="ghost" id="newPromise">Generate a New Promise ✨</button>
+              <button class="ghost" id="copyPromise">Copy Promise 📋</button>
+            </div>
+          </div>
+
+          <div class="list" style="margin-top:16px;">
+            <div class="item">
+              <div class="badge">🤍</div>
+              <div>
+                <b>Always honest</b>
+                <small>I’ll never hide things that matter. I’ll communicate, not disappear.</small>
+              </div>
+            </div>
+
+            <div class="item">
+              <div class="badge">🫶</div>
+              <div>
+                <b>Always respectful</b>
+                <small>Even in arguments, I’ll protect your heart — not attack it.</small>
+              </div>
+            </div>
+
+            <div class="item">
+              <div class="badge">🌻</div>
+              <div>
+                <b>Always supportive</b>
+                <small>Your dreams are safe with me. I’ll be your calm, not your stress.</small>
+              </div>
+            </div>
+
+            <div class="item">
+              <div class="badge">🧿</div>
+              <div>
+                <b>Always protective</b>
+                <small>I’ll stand for you, with you, and beside you — in every season.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        
+      
+          <div class="card" style="margin-top:18px;">
+            <div class="glow" style="inset:-80px auto auto -80px; width:260px; height:260px; background: radial-gradient(circle at 30% 30%, rgba(106,214,255,0.35), transparent 60%);"></div>
+            <h2 style="margin:0 0 10px; font-size:18px; letter-spacing:-0.2px;">5 Promises I’m keeping ♾️</h2>
+            <div class="list">
+              <div class="item">
+                <div class="badge">📞</div>
+                <div><b>I’ll never ignore you</b><small>Even if I’m busy, I’ll reply and reassure you.</small></div>
+              </div>
+              <div class="item">
+                <div class="badge">🧠</div>
+                <div><b>I’ll understand before reacting</b><small>I’ll ask, listen, and then speak — not the other way.</small></div>
+              </div>
+              <div class="item">
+                <div class="badge">💐</div>
+                <div><b>I’ll keep the romance alive</b><small>Small surprises, soft words, and cute moments — always.</small></div>
+              </div>
+              <div class="item">
+                <div class="badge">🛡️</div>
+                <div><b>I’ll protect your dignity</b><small>In front of everyone and behind closed doors too.</small></div>
+              </div>
+              <div class="item">
+                <div class="badge">🧿</div>
+                <div><b>I’ll stay yours</b><small>In loyalty, in intention, and in heart.</small></div>
+              </div>
+            </div>
+          </div>
+
+      </section>
+
+      <div class="footer">
+        <div>Made with love by <b id="sigName">Pratham</b> 💛</div>
+        
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="modalCard" role="dialog" aria-modal="true" aria-label="Promise Letter">
+      <header>
+        <b id="modalTitle">A Promise Letter 💌</b>
+        <div class="x" id="closeModal" aria-label="Close">✕</div>
+      </header>
+      <div class="modalBody">
+        <div class="seal">
+          <p id="letterText">
+            My love, I’m not promising perfection. I’m promising effort.
+            I’m promising loyalty. I’m promising respect.
+            And I’m promising that in every version of my future,
+            you’ll always have a safe place in my heart.
+          </p>
+        </div>
+        <div class="sign">
+          <div>📅 <span id="dateText"></span></div>
+          <div class="sig">— <span id="signedBy">Pratham</span></div>
+        </div>
+        <div class="btnrow">
+          <button class="primary" id="confetti">Aww Okay 💛</button>
+          <button class="ghost" id="copyLetter">Copy Letter 📋</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const promises = [
+      "I promise to love you gently, respect you deeply, and never take you for granted.",
+      "I promise to choose you even on hard days, not only on easy ones.",
+      "I promise to listen to you with my heart — not just with my ears.",
+      "I promise to protect your peace, not disturb it.",
+      "I promise to stay loyal, stay honest, and stay yours.",
+      "I promise to never make you feel alone when you’re with me.",
+      "I promise to celebrate you in public and support you in private.",
+      "I promise to hold your hand through every storm and every sunshine.",
+      "I promise to be your safe place, not your confusion.",
+      "I promise to love you in a way that feels like home."
+    ];
+
+    const letters = [
+      (n)=>`Dear ${n},\n\nI’m not promising perfection.\nI’m promising effort.\n\nI promise I’ll respect you in every situation, even when we disagree.\nI promise I’ll be honest with you, even when it’s hard.\nI promise I’ll be patient with you, and with us.\n\nAnd most importantly — I promise I’ll keep choosing you.\nEvery day.\n\nAlways yours,`,
+      (n)=>`My ${n},\n\nIf love is a language, I want to speak it in actions.\nIn time.\nIn loyalty.\nIn the way I protect your heart.\n\nI promise to be your calm.\nI promise to be your support.\nI promise to be your biggest fan.\n\nYou’re not just a part of my life.\nYou’re my favorite part.\n\nForever,`,
+      (n)=>`Hey ${n} 💛\n\nI just want you to know:\nI’m serious about you.\n\nI promise to be consistent.\nI promise to never play games with your feelings.\nI promise to love you in the softest, safest way.\n\nIf you ever doubt anything,\nremember this:\nI’m not going anywhere.\n\nWith all my heart,`
+    ];
+
+    const $ = (id)=>document.getElementById(id);
+
+    const niceDate = "11 Feb";
+    $("todayChip").textContent = niceDate;
+    $("dateText").textContent = niceDate;
+
+    let girlName = "Bhumi";
+    let signedName = "Pratham";
+
+    function setGirlName(name){
+      girlName = name || "Bhumi";
+      document.querySelector(".title span").textContent = "for " + girlName;
+      document.querySelector(".hero h1").textContent = `Happy Promise Day, ${girlName} 💛✨`;
+      $("modalTitle").textContent = `A Promise Letter for ${girlName} 💌`;
+    }
+
+    function setSignedName(name){
+      signedName = name || "Pratham";
+      $("sigName").textContent = signedName;
+      $("signedBy").textContent = signedName;
+    }
+
+    function randomFrom(arr){
+      return arr[Math.floor(Math.random()*arr.length)];
+    }
+
+    function setPromise(text){
+      $("promiseText").innerHTML = `<p class="line">${text}</p>`;
+    }
+
+    function openModal(){
+      $("modal").classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+    function closeModal(){
+      $("modal").classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    function setLetter(){
+      const letter = randomFrom(letters)(girlName);
+      $("letterText").textContent = letter;
+    }
+
+    function copyText(text){
+      navigator.clipboard.writeText(text).then(()=>{
+        toast("Copied ✨");
+      }).catch(()=>{
+        toast("Copy failed (browser blocked).");
+      });
+    }
+
+    // tiny toast
+    let toastTimer;
+    function toast(msg){
+      clearTimeout(toastTimer);
+      let t = document.getElementById("toast");
+      if(!t){
+        t = document.createElement("div");
+        t.id = "toast";
+        t.style.position = "fixed";
+        t.style.left = "50%";
+        t.style.bottom = "24px";
+        t.style.transform = "translateX(-50%)";
+        t.style.padding = "12px 14px";
+        t.style.borderRadius = "16px";
+        t.style.background = "rgba(0,0,0,0.55)";
+        t.style.border = "1px solid rgba(255,255,255,0.14)";
+        t.style.backdropFilter = "blur(10px)";
+        t.style.color = "rgba(255,255,255,0.92)";
+        t.style.fontWeight = "700";
+        t.style.fontSize = "13px";
+        t.style.zIndex = "80";
+        t.style.boxShadow = "0 18px 60px rgba(0,0,0,0.35)";
+        document.body.appendChild(t);
+      }
+      t.textContent = msg;
+      t.style.opacity = "1";
+      toastTimer = setTimeout(()=>{ t.style.opacity = "0"; }, 1400);
+    }
+
+    function makeHearts(count=26){
+      const emojis = ["💛","💖","✨","🫶","🌙","🌻","💌"];
+      for(let i=0;i<count;i++){
+        const el = document.createElement("div");
+        el.className = "heart";
+        el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+        el.style.left = (Math.random()*100) + "vw";
+        el.style.animationDuration = (1.4 + Math.random()*1.4) + "s";
+        el.style.fontSize = (14 + Math.random()*18) + "px";
+        el.style.opacity = (0.6 + Math.random()*0.4);
+        document.body.appendChild(el);
+        setTimeout(()=>el.remove(), 2200);
+      }
+    }
+
+    // initial
+    setGirlName(girlName);
+    setSignedName(signedName);
+    setPromise(promises[0]);
+    setLetter();
+
+    // events
+    $("newPromise").addEventListener("click", ()=>{
+      setPromise(randomFrom(promises));
+      makeHearts(18);
+    });
+
+    $("copyPromise").addEventListener("click", ()=>{
+      const text = $("promiseText").innerText.trim();
+      copyText(text);
+    });
+
+    $("openLetter").addEventListener("click", ()=>{
+      setLetter();
+      openModal();
+      makeHearts(18);
+    });
+
+    $("closeModal").addEventListener("click", closeModal);
+    $("modal").addEventListener("click", (e)=>{
+      if(e.target === $("modal")) closeModal();
+    });
+
+    document.addEventListener("keydown", (e)=>{
+      if(e.key === "Escape") closeModal();
+    });
+
+    $("updateName").addEventListener("click", ()=>{
+      const v = $("nameInput").value.trim();
+      if(!v){
+        toast("Please type a name 💛");
+        return;
+      }
+      setGirlName(v);
+      toast("Updated 💛");
+      makeHearts(14);
+    });
+
+    $("sealPromise").addEventListener("click", ()=>{
+      setLetter();
+      openModal();
+      makeHearts(30);
+    });
+
+    $("copyLetter").addEventListener("click", ()=>{
+      copyText($("letterText").textContent + "\n\n— " + signedName);
+    });
+
+    $("confetti").addEventListener("click", ()=>{
+      makeHearts(40);
+      toast("Promise sealed 💛");
+      setTimeout(closeModal, 650);
+    });
+  </script>
+</body>
+</html>
